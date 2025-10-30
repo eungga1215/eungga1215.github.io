@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Napolitan.exe</title>
+<style>
+    body {
+        background-color: black;
+        color: #fff;
+        font-family: 'Courier New', monospace;
+        white-space: pre-wrap;
+        overflow: hidden;
+        transition: background 1s, color 1s;
+    }
+    #game {
+        max-width: 700px;
+        margin: 100px auto;
+        text-align: left;
+        font-size: 18px;
+        line-height: 1.6;
+    }
+    .choice {
+        display: block;
+        margin-top: 20px;
+        cursor: pointer;
+        color: #fff; /* ✅ 하얀색으로 변경 */
+        background: rgba(255,255,255,0.1);
+        padding: 10px 15px;
+        border-radius: 6px;
+        transition: background 0.3s, transform 0.1s;
+    }
+    .choice:hover {
+        background: rgba(255,255,255,0.3);
+        transform: scale(1.02);
+    }
+    .glitch {
+        animation: glitch 0.3s infinite;
+    }
+    @keyframes glitch {
+        0% { text-shadow: 2px 0 red, -2px 0 blue; }
+        50% { text-shadow: -2px 0 red, 2px 0 blue; }
+        100% { text-shadow: 2px 0 red, -2px 0 blue; }
+    }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script>
+const game = document.getElementById('game');
+
+const story = {
+    start: {
+        text: "노트북을 켠다.\n바탕화면엔 하나의 파일만 남아 있다.\n\n『napolitan.mp3』\n\n재생하시겠습니까?",
+        choices: [
+            { text: "▶ 재생한다", next: "play" },
+            { text: "✖ 삭제한다", next: "delete" }
+        ]
+    },
+    play: {
+        text: "…노랫소리가 들린다.\n\n익숙한 멜로디. 그런데… 뭔가 이상하다.\n\n뒤에서 누가 따라 부르는 소리가 들린다.",
+        choices: [
+            { text: "뒤돌아본다", next: "behind" },
+            { text: "무시하고 이어서 듣는다", next: "ignore" }
+        ]
+    },
+    delete: {
+        text: "파일이 삭제되지 않는다.\n\n『이 파일은 이미 열려 있습니다.』\n\n노래가 저절로 재생된다.",
+        choices: [
+            { text: "강제 종료한다", next: "forceClose" },
+            { text: "그냥 듣는다", next: "ignore" }
+        ]
+    },
+    behind: {
+        text: "뒤에는 아무도 없다.\n하지만… 이어폰에서 두 사람의 호흡이 들린다.\n\n“같이 듣고 있잖아.”",
+        choices: [
+            { text: "이어폰을 뺀다", next: "remove" },
+            { text: "그대로 듣는다", next: "stay" }
+        ]
+    },
+    ignore: {
+        text: "노래가 끝나지 않는다.\n반복된다.\n\n점점 가사가 바뀐다.\n\n『너는 들었다.』",
+        choices: [
+            { text: "노트북을 닫는다", next: "close" },
+            { text: "다시 들어본다", next: "loop" }
+        ]
+    },
+    remove: {
+        text: "소리가 멈춘다.\n\n정적 속에서 뭔가 속삭인다.\n『너 왜 나 빼?』",
+        choices: [
+            { text: "도망친다", next: "run" },
+            { text: "대답한다", next: "reply" }
+        ]
+    },
+    stay: {
+        text: "눈을 감았다 뜨자, 가사가 바뀌어 있다.\n\n『너도 불렀잖아.』",
+        choices: [
+            { text: "노래를 멈춘다", next: "stop" },
+            { text: "계속 듣는다", next: "end" }
+        ]
+    },
+    close: {
+        text: "화면이 꺼지지 않는다.\n\n모니터에 네 얼굴이 비친다.\n그런데 웃고 있다.\n\n너는 웃지 않았다.",
+        choices: [
+            { text: "전원선을 뽑는다", next: "powerOff" },
+            { text: "그냥 본다", next: "end" }
+        ]
+    },
+    loop: {
+        text: "파일 이름이 바뀐다.\n『napolitan(2).mp3』\n『napolitan(3).mp3』\n끝없이 복제된다.\n\n너는 몇 번째야?",
+        choices: [
+            { text: "파일을 모두 삭제한다", next: "wipe" },
+            { text: "하나 재생한다", next: "end" }
+        ]
+    },
+    reply: {
+        text: "너는 대답한다.\n『누구야…?』\n\n잠시 정적.\n\n『나폴리탄.』",
+        choices: [
+            { text: "비명을 지른다", next: "end" },
+            { text: "입을 막는다", next: "silent" }
+        ]
+    },
+    run: {
+        text: "도망쳤다. 하지만 음악은 멈추지 않는다.\n네 심장이 비트에 맞춰 뛴다.\n\n쿵. 쿵. 쿵.\n\n『이건 네 심장이야.』",
+        choices: [
+            { text: "멈추라고 외친다", next: "end" },
+            { text: "가만히 듣는다", next: "silent" }
+        ]
+    },
+    powerOff: {
+        text: "모니터는 꺼졌는데,\n화면 속 웃는 네 얼굴만 남아있다.\n\n그건 모니터가 아니라, 안쪽이었다.",
+        choices: [
+            { text: "손을 뻗는다", next: "end" },
+            { text: "눈을 감는다", next: "silent" }
+        ]
+    },
+    stop: {
+        text: "노래는 멈추지 않는다.\n\n『너는 멈출 수 없어. 이미 들었잖아.』",
+        choices: [
+            { text: "비명을 지른다", next: "end" },
+            { text: "입을 막는다", next: "silent" }
+        ]
+    },
+    wipe: {
+        text: "삭제 완료.\n\n하지만 바탕화면엔 새 파일이 생겼다.\n『napolitan(you).mp3』",
+        choices: [
+            { text: "재생한다", next: "end" },
+            { text: "전원 끈다", next: "silent" }
+        ]
+    },
+    silent: {
+        text: "어둠.\n\n오직 네 호흡만 들린다.\n\n그런데… 두 개다.",
+        choices: [
+            { text: "엔딩", next: "end" }
+        ]
+    },
+    end: {
+        text: "모니터가 꺼졌다.\n\n『너는 이미 들었다.』\n\nNapolitan.exe 종료.",
+        choices: []
+    }
+};
+
+function typeText(text, callback) {
+    game.innerHTML = "";
+    let i = 0;
+    const speed = 40;
+    const interval = setInterval(() => {
+        game.innerHTML = text.slice(0, i++);
+        if (i > text.length) {
+            clearInterval(interval);
+            if (callback) callback();
+        }
+    }, speed);
+}
+
+function showScene(sceneKey) {
+    const scene = story[sceneKey];
+    typeText(scene.text, () => {
+        scene.choices.forEach(choice => {
+            const btn = document.createElement('div');
+            btn.className = 'choice';
+            btn.textContent = choice.text;
+            btn.onclick = () => showScene(choice.next);
+            game.appendChild(btn);
+        });
+    });
+}
+
+showScene('start');
+</script>
+</body>
+</html>
